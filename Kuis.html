@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Kimia | Chemistry World</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚗️ CHEMISTRY WORLD</div>
+    <h1>QUIZ TIME!</h1>
+    <p>Uji Pengetahuanmu Seputar Dunia Kimia 🧪</p>
+</header>
+
+<nav>
+    <a href="index.html">🏠 Beranda</a>
+    <a href="pengertian.html">🧪 Pengertian</a>
+    <a href="unsur.html">⚛️ Unsur Kimia</a>
+    <a href="reaksi.html">🔥 Reaksi Kimia</a>
+    <a href="kuis.html">🎮 Kuis</a>
+    <a href="profil.html">👤 Profil</a>
+</nav>
+
+<main>
+<div class="quiz-container">
+
+    <div class="quiz-header">
+        <h2>🧠 Tantangan Kimia</h2>
+        <p>Jawab 10 pertanyaan dan raih nilai terbaik!</p>
+        <p id="nomor">Soal 1 dari 10</p>
+    </div>
+
+    <div class="progress">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="quiz">
+        <h3 id="pertanyaan"></h3>
+        <div id="pilihan"></div>
+        <p id="feedback" aria-live="polite"></p>
+    </div>
+
+    <button id="lanjut" onclick="soalBerikutnya()" disabled>
+        Soal Berikutnya →
+    </button>
+
+    <div id="hasil" style="display:none;">
+        <h2>🎉 Kuis Selesai!</h2>
+
+        <div class="nilai" id="nilai">0</div>
+
+        <h3 id="predikat"></h3>
+        <p id="pesan"></p>
+        <p id="detail"></p>
+
+        <button onclick="ulangKuis()">
+            🔄 Ulangi Kuis
+        </button>
+
+        <br><br>
+        <a href="index.html" class="tombol">🏠 Kembali ke Beranda</a>
+    </div>
+
+</div>
+</main>
+
+<footer>
+    <p>⚗️ © 2026 Website Pendidikan Kimia</p>
+    <p>Learning Chemistry, Discovering the Future! 🧬</p>
+</footer>
+
+<script>
+
+const soal = [
+
+{
+    tanya: "Apa rumus kimia dari air?",
+    pilihan: ["CO₂", "H₂O", "O₂", "NaCl"],
+    benar: 1,
+    bahas: "Air memiliki rumus kimia H₂O, terdiri dari dua atom hidrogen dan satu atom oksigen."
+},
+
+{
+    tanya: "Unsur dengan simbol O adalah?",
+    pilihan: ["Hidrogen", "Nitrogen", "Oksigen", "Karbon"],
+    benar: 2,
+    bahas: "O adalah simbol kimia untuk unsur oksigen."
+},
+
+{
+    tanya: "Berapa nomor atom Hidrogen?",
+    pilihan: ["1", "2", "6", "8"],
+    benar: 0,
+    bahas: "Hidrogen memiliki nomor atom 1."
+},
+
+{
+    tanya: "Apa nama senyawa NaCl?",
+    pilihan: ["Air", "Garam dapur", "Gula", "Asam sulfat"],
+    benar: 1,
+    bahas: "NaCl adalah natrium klorida yang dikenal sebagai garam dapur."
+},
+
+{
+    tanya: "Partikel terkecil penyusun unsur yang masih memiliki sifat unsur tersebut adalah?",
+    pilihan: ["Molekul", "Atom", "Senyawa", "Campuran"],
+    benar: 1,
+    bahas: "Atom merupakan partikel terkecil suatu unsur yang masih memiliki sifat unsur tersebut."
+},
+
+{
+    tanya: "Simbol kimia dari emas adalah?",
+    pilihan: ["Ag", "Fe", "Au", "Cu"],
+    benar: 2,
+    bahas: "Au merupakan simbol unsur emas, berasal dari bahasa Latin aurum."
+},
+
+{
+    tanya: "Larutan dengan pH kurang dari 7 bersifat?",
+    pilihan: ["Basa", "Netral", "Asam", "Garam"],
+    benar: 2,
+    bahas: "Larutan asam memiliki pH kurang dari 7 pada skala pH standar."
+},
+
+{
+    tanya: "Gas yang diperlukan dalam proses pembakaran adalah?",
+    pilihan: ["Oksigen", "Nitrogen", "Helium", "Neon"],
+    benar: 0,
+    bahas: "Oksigen merupakan zat pengoksidasi yang mendukung proses pembakaran."
+},
+
+{
+    tanya: "Apa lambang unsur besi?",
+    pilihan: ["Br", "Fe", "F", "B"],
+    benar: 1,
+    bahas: "Fe adalah simbol unsur besi, berasal dari bahasa Latin ferrum."
+},
+
+{
+    tanya: "Berapa jumlah atom hidrogen dalam satu molekul H₂O?",
+    pilihan: ["1", "2", "3", "4"],
+    benar: 1,
+    bahas: "Angka kecil 2 pada H₂ menunjukkan terdapat dua atom hidrogen."
+}
+
+];
+
+let nomorSoal = 0;
+let skor = 0;
+let sudahMemilih = false;
+
+function tampilkanSoal() {
+
+    sudahMemilih = false;
+
+    document.getElementById("nomor").innerText =
+        "Soal " + (nomorSoal + 1) + " dari " + soal.length;
+
+    document.getElementById("pertanyaan").innerText =
+        soal[nomorSoal].tanya;
+
+    document.getElementById("progress-bar").style.width =
+        ((nomorSoal + 1) / soal.length * 100) + "%";
+
+    const pilihan = document.getElementById("pilihan");
+
+    pilihan.innerHTML = "";
+
+    document.getElementById("feedback").innerText = "";
+
+    soal[nomorSoal].pilihan.forEach((jawaban, index) => {
+
+        const tombol = document.createElement("button");
+
+        tombol.className = "pilihan";
+        tombol.innerText =
+            String.fromCharCode(65 + index) + ". " + jawaban;
+
+        tombol.onclick = () => pilihJawaban(index);
+
+        pilihan.appendChild(tombol);
+
+    });
+
+    document.getElementById("lanjut").disabled = true;
+
+    document.getElementById("lanjut").innerText =
+        nomorSoal === soal.length - 1
+        ? "Lihat Hasil 🏆"
+        : "Soal Berikutnya →";
+
+}
+
+function pilihJawaban(index) {
+
+    if (sudahMemilih) return;
+
+    sudahMemilih = true;
+
+    const benar = soal[nomorSoal].benar;
+
+    const semuaPilihan =
+        document.querySelectorAll(".pilihan");
+
+    semuaPilihan.forEach((item, i) => {
+
+        item.disabled = true;
+
+        if (i === benar) {
+            item.classList.add("benar");
+        }
+
+        if (i === index && index !== benar) {
+            item.classList.add("salah");
+        }
+
+    });
+
+    const feedback = document.getElementById("feedback");
+
+    if (index === benar) {
+
+        skor++;
+
+        feedback.innerText =
+            "✅ Benar! " + soal[nomorSoal].bahas;
+
+        feedback.style.color = "#08783c";
+
+    } else {
+
+        feedback.innerText =
+            "❌ Kurang tepat. " + soal[nomorSoal].bahas;
+
+        feedback.style.color = "#b30000";
+
+    }
+
+    document.getElementById("lanjut").disabled = false;
+
+}
+
+function soalBerikutnya() {
+
+    if (!sudahMemilih) return;
+
+    nomorSoal++;
+
+    if (nomorSoal < soal.length) {
+
+        tampilkanSoal();
+
+    } else {
+
+        tampilkanHasil();
+
+    }
+
+}
+
+function tampilkanHasil() {
+
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("lanjut").style.display = "none";
+    document.querySelector(".progress").style.display = "none";
+    document.querySelector(".quiz-header").style.display = "none";
+
+    document.getElementById("hasil").style.display = "block";
+
+    const nilaiAkhir = skor * 10;
+
+    document.getElementById("nilai").innerText =
+        nilaiAkhir;
+
+    document.getElementById("detail").innerText =
+        "Jawaban benar: " + skor +
+        " dari " + soal.length + " soal.";
+
+    let predikat, pesan;
+
+    if (nilaiAkhir >= 90) {
+        predikat = "🏆 Luar Biasa!";
+        pesan = "Kamu sangat menguasai materi kimia!";
+    } else if (nilaiAkhir >= 80) {
+        predikat = "🌟 Sangat Bagus!";
+        pesan = "Pengetahuan kimiammu sangat baik!";
+    } else if (nilaiAkhir >= 70) {
+        predikat = "👏 Bagus!";
+        pesan = "Terus tingkatkan kemampuanmu!";
+    } else if (nilaiAkhir >= 60) {
+        predikat = "💪 Cukup Baik!";
+        pesan = "Ayo pelajari materi kimia lebih giat!";
+    } else {
+        predikat = "📚 Tetap Semangat!";
+        pesan = "Jangan menyerah, coba belajar dan ulangi lagi!";
+    }
+
+    document.getElementById("predikat").innerText = predikat;
+    document.getElementById("pesan").innerText = pesan;
+
+}
+
+function ulangKuis() {
+
+    nomorSoal = 0;
+    skor = 0;
+
+    document.getElementById("hasil").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("lanjut").style.display = "block";
+
+    document.querySelector(".progress").style.display = "block";
+    document.querySelector(".quiz-header").style.display = "block";
+
+    tampilkanSoal();
+
+}
+
+tampilkanSoal();
+
+</script>
+
+</body>
+</html>
